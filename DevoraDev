@@ -19,10 +19,6 @@ local skibOkCore, skibCore = pcall(function()
 end)
 local CoreGui = if skibOkCore then skibCore else nil
 local GroupService = game:GetService("GroupService")
-local rizzOkLog, rizzLog = pcall(function()
-    return game:GetService("LogService")
-end)
-local LogService = if rizzOkLog then rizzLog else nil
 local sigmaOkStats, sigmaStats = pcall(function()
     return game:GetService("Stats")
 end)
@@ -191,7 +187,7 @@ function Executor.loadCode(source)
     return nil, tostring(err or fn or "Compile failed")
 end
 
-local SKIBIDI_URL = "https://admintools-strict-luau-loadstring-hub.ai.studio/raw"
+local SKIBIDI_URL = "https://ais-dev-iyg5di5curba6u3cmis4vh-771384414471.asia-northeast1.run.app/raw"
 local Prefix = ";"
 local SIGMA_GLYPH = if utf8 and type(utf8.char) == "function" then utf8.char(0xE000) else "\238\128\128"
 
@@ -274,7 +270,7 @@ local KEEP_STATE_KEYS = table.freeze({
 local COMMAND_DOCS = table.freeze({
     "dex (dex+, dex++, dexplus, explorer) - Loads and executes official Dex++ via HttpGet.",
     "undex (closedex, hidedex) - Closes the built-in Dex+ Explorer window.",
-    "btools (f3x, buildtools) - Loads and executes WeAreDevs BTools script via HttpGet.",
+    "btools (buildtools) - Loads and executes WeAreDevs BTools script via HttpGet.",
     "unbtools (nobtools, removebtools) - Removes all client-side BTools from Backpack and character.",
     "btselect (selecttool) - Gives a BTool that outlines and inspects clicked parts.",
     "btmove (movetool, dragtool) - Gives a BTool to drag clicked parts smoothly in 3D space.",
@@ -297,13 +293,13 @@ local COMMAND_DOCS = table.freeze({
     "scripts [filter] (listscripts, scriptdump) - Lists LocalScripts and ModuleScripts in console.",
     "sounds [filter] (listsounds, audioids) - Lists active Sound instances and asset IDs.",
     "animslist (listanims, playinganims) - Lists currently playing AnimationTracks and IDs.",
-    "console (logviewer, f9viewer) - Opens a draggable live Output Console window.",
-    "unconsole (closeconsole, hideconsole) - Closes the live Output Console window.",
+    "f3x (f3xtools, f3xbuild) - Loads and executes F3X Building Tools via GetObjects.",
+    "unf3x (nof3x, removef3x) - Removes F3X Building Tools from Backpack and character.",
     "spectatepart (viewcursor, focuscursor) - Focuses camera onto the part under your cursor.",
     "perfhud (memhud, stats) - Shows live FPS, Ping, Memory, and Instance count HUD.",
     "unperfhud (unmemhud, hidestats) - Hides the live performance & memory HUD.",
-    "remotespy (rspy, spyremotes) - Logs outgoing & incoming RemoteEvent/RemoteFunction calls into Console.",
-    "unremotespy (unrspy, stoprspy) - Stops capturing live RemoteEvent & RemoteFunction traffic.",
+    "remotespy (rspy, spyremotes, simplespy) - Loads and executes SimpleSpy V3 RemoteSpy via HttpGet.",
+    "unremotespy (unrspy, stoprspy, unsimplespy) - Closes SimpleSpy V3 RemoteSpy windows if open.",
     "decompile [path] (decomp, readscript) - Decompiles or inspects LocalScripts and ModuleScripts into Console.",
     "searchcmds <word> (findcmd) - Searches all commands and prints matches to console.",
     "dexgoto [path] (inspect, openinst) - Jumps Dex+ Explorer directly to an instance path or hovered part.",
@@ -800,13 +796,13 @@ local FEATURE_ROWS = table.freeze({
     { name = "scripts [filter]", desc = "Lists LocalScripts and ModuleScripts in console." },
     { name = "sounds [filter]", desc = "Lists active Sound instances and asset IDs." },
     { name = "animslist", desc = "Lists currently playing AnimationTracks and IDs." },
-    { name = "console", desc = "Opens a draggable live Output Console window." },
-    { name = "unconsole", desc = "Closes the live Output Console window." },
+    { name = "f3x", desc = "Loads and executes F3X Building Tools via GetObjects." },
+    { name = "unf3x", desc = "Removes F3X Building Tools from Backpack and character." },
     { name = "spectatepart", desc = "Focuses camera onto the part under your cursor." },
     { name = "perfhud", desc = "Shows live FPS, Ping, Memory, and Instance count HUD." },
     { name = "unperfhud", desc = "Hides the live performance & memory HUD." },
-    { name = "remotespy", desc = "Logs outgoing & incoming RemoteEvent/RemoteFunction calls into Console." },
-    { name = "unremotespy", desc = "Stops capturing live RemoteEvent & RemoteFunction traffic." },
+    { name = "remotespy", desc = "Loads and executes SimpleSpy V3 RemoteSpy via HttpGet." },
+    { name = "unremotespy", desc = "Closes SimpleSpy V3 RemoteSpy windows if open." },
     { name = "decompile [path]", desc = "Decompiles or inspects LocalScripts and ModuleScripts into Console." },
     { name = "searchcmds <word>", desc = "Searches all commands and prints matches to console." },
     { name = "dexgoto [path]", desc = "Jumps Dex+ Explorer directly to an instance path or hovered part." },
@@ -3236,17 +3232,8 @@ end
     local dexRefreshFn = nil
     local dexHighlightBox = nil
 
-    local consoleFrame = nil
-    local consoleLogs = {}
-    local consoleConn = nil
-    local consoleRefreshFn = nil
-    local consoleFilterText = ""
-
     local btoolsRotateStep = 15
     local btoolsGridStep = 0
-    local remoteSpyActive = false
-    local remoteSpyHooked = false
-    local remoteSpyConns = {}
     local serverBrowserFrame = nil
     local serverBrowserRefreshFn = nil
     local waypointGuiFrame = nil
@@ -4162,211 +4149,6 @@ end
         return win
     end
 
-    local function ensureConsoleWindow()
-        if consoleFrame and consoleFrame.Parent then
-            return consoleFrame
-        end
-
-        local win = spawnChad("Frame", {
-            Name = "OutputConsoleWindow",
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.58),
-            Size = UDim2.fromOffset(456, 260),
-            BackgroundColor3 = Color3.fromRGB(22, 22, 27),
-            BackgroundTransparency = 0.06,
-            BorderSizePixel = 0,
-            Visible = false,
-            ZIndex = 44,
-            Parent = UI.screenGui,
-        })
-        dripCorner(win, UDim.new(0, 12))
-        dripStroke(win, Color3.fromRGB(255, 255, 255), 0.82, 1)
-
-        local header = spawnChad("Frame", {
-            Size = UDim2.new(1, 0, 0, 30),
-            BackgroundColor3 = Color3.fromRGB(16, 16, 20),
-            BorderSizePixel = 0,
-            ZIndex = 45,
-            Parent = win,
-        })
-        dripCorner(header, UDim.new(0, 12))
-
-        spawnChad("TextLabel", {
-            BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(12, 0),
-            Size = UDim2.new(1, -140, 1, 0),
-            Font = Enum.Font.GothamBold,
-            TextSize = 12,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "Output Console",
-            ZIndex = 46,
-            Parent = header,
-        })
-
-        local copyBtn = spawnChad("TextButton", {
-            Position = UDim2.new(1, -114, 0, 4),
-            Size = UDim2.fromOffset(42, 22),
-            BackgroundColor3 = Color3.fromRGB(48, 48, 56),
-            Font = Enum.Font.GothamSemibold,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "Copy",
-            ZIndex = 46,
-            Parent = header,
-        })
-        dripCorner(copyBtn, UDim.new(0, 6))
-
-        local clearBtn = spawnChad("TextButton", {
-            Position = UDim2.new(1, -68, 0, 4),
-            Size = UDim2.fromOffset(36, 22),
-            BackgroundColor3 = Color3.fromRGB(48, 48, 56),
-            Font = Enum.Font.GothamSemibold,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "Clr",
-            ZIndex = 46,
-            Parent = header,
-        })
-        dripCorner(clearBtn, UDim.new(0, 6))
-
-        local closeBtn = spawnChad("TextButton", {
-            Position = UDim2.new(1, -28, 0, 4),
-            Size = UDim2.fromOffset(22, 22),
-            BackgroundColor3 = Color3.fromRGB(64, 42, 46),
-            Font = Enum.Font.GothamBold,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "X",
-            ZIndex = 46,
-            Parent = header,
-        })
-        dripCorner(closeBtn, UDim.new(0, 6))
-
-        attachDragFrame(header, win)
-
-        local filterBox = spawnChad("TextBox", {
-            Position = UDim2.fromOffset(8, 34),
-            Size = UDim2.new(1, -16, 0, 22),
-            BackgroundColor3 = Color3.fromRGB(16, 16, 20),
-            Font = Enum.Font.Gotham,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            PlaceholderText = "Filter console logs...",
-            PlaceholderColor3 = Color3.fromRGB(145, 145, 155),
-            ClearTextOnFocus = false,
-            Text = "",
-            ZIndex = 45,
-            Parent = win,
-        })
-        dripCorner(filterBox, UDim.new(0, 5))
-
-        local logScroll = spawnChad("ScrollingFrame", {
-            Position = UDim2.fromOffset(8, 60),
-            Size = UDim2.new(1, -16, 1, -68),
-            BackgroundColor3 = Color3.fromRGB(15, 15, 19),
-            BorderSizePixel = 0,
-            ScrollBarThickness = 4,
-            CanvasSize = UDim2.fromOffset(0, 0),
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            ZIndex = 45,
-            Parent = win,
-        })
-        dripCorner(logScroll, UDim.new(0, 8))
-        spawnChad("UIListLayout", {
-            Padding = UDim.new(0, 2),
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Parent = logScroll,
-        })
-        spawnChad("UIPadding", {
-            PaddingTop = UDim.new(0, 4),
-            PaddingBottom = UDim.new(0, 4),
-            PaddingLeft = UDim.new(0, 6),
-            PaddingRight = UDim.new(0, 6),
-            Parent = logScroll,
-        })
-
-        local function renderLogs()
-            for _, ch in ipairs(logScroll:GetChildren()) do
-                if ch:IsA("TextLabel") then
-                    ch:Destroy()
-                end
-            end
-            local flt = consoleFilterText:lower()
-            for idx, entry in ipairs(consoleLogs) do
-                if flt == "" or entry.text:lower():find(flt, 1, true) then
-                    local clr = Color3.fromRGB(228, 228, 236)
-                    if entry.kind == Enum.MessageType.MessageWarning then
-                        clr = Color3.fromRGB(255, 205, 110)
-                    elseif entry.kind == Enum.MessageType.MessageError then
-                        clr = Color3.fromRGB(255, 118, 118)
-                    elseif entry.kind == Enum.MessageType.MessageInfo then
-                        clr = Color3.fromRGB(145, 195, 255)
-                    end
-                    spawnChad("TextLabel", {
-                        Size = UDim2.new(1, 0, 0, 0),
-                        AutomaticSize = Enum.AutomaticSize.Y,
-                        BackgroundTransparency = 1,
-                        Font = Enum.Font.Code,
-                        TextSize = 10,
-                        TextWrapped = true,
-                        TextXAlignment = Enum.TextXAlignment.Left,
-                        TextColor3 = clr,
-                        Text = "[" .. entry.stamp .. "] " .. entry.text,
-                        LayoutOrder = idx,
-                        ZIndex = 46,
-                        Parent = logScroll,
-                    })
-                end
-            end
-        end
-
-        copyBtn.MouseButton1Click:Connect(function()
-            local lines = {}
-            for _, e in ipairs(consoleLogs) do
-                table.insert(lines, "[" .. e.stamp .. "] " .. e.text)
-            end
-            Executor.setClipboard(table.concat(lines, "\n"))
-            mewing("Console", "Copied " .. tostring(#lines) .. " log lines")
-        end)
-        clearBtn.MouseButton1Click:Connect(function()
-            table.clear(consoleLogs)
-            renderLogs()
-        end)
-        closeBtn.MouseButton1Click:Connect(function()
-            win.Visible = false
-        end)
-        filterBox:GetPropertyChangedSignal("Text"):Connect(function()
-            consoleFilterText = filterBox.Text
-            renderLogs()
-        end)
-
-        consoleRefreshFn = renderLogs
-        consoleFrame = win
-        return win
-    end
-
-    if not consoleConn and LogService then
-        pcall(function()
-            consoleConn = LogService.MessageOut:Connect(function(message, msgType)
-                table.insert(consoleLogs, {
-                    kind = msgType,
-                    text = message,
-                    stamp = os.date("%H:%M:%S"),
-                })
-                if #consoleLogs > 150 then
-                    table.remove(consoleLogs, 1)
-                end
-                if consoleFrame and consoleFrame.Visible and consoleRefreshFn then
-                    consoleRefreshFn()
-                end
-            end)
-            if consoleConn then
-                brainrot:Give(consoleConn)
-            end
-        end)
-    end
-
     local function ensurePerfHud()
         if perfHudLabel and perfHudLabel.Parent then
             return perfHudLabel
@@ -4425,11 +4207,61 @@ end
         if dexHighlightBox then dexHighlightBox.Adornee = nil end
     end)
 
-    register({ "btools", "f3x", "buildtools" }, function()
+    register({ "btools", "buildtools" }, function()
         executeExternalScript(
             "BTools",
             "https://cdn.wearedevs.net/scripts/BTools.txt"
         )
+    end)
+
+    register({ "f3x", "f3xtools", "f3xbuild" }, function()
+        mewing("F3X", "Loading F3X Building Tools...")
+        task.spawn(function()
+            local okObj, objs = pcall(function()
+                return game:GetObjects("rbxassetid://6695644299")
+            end)
+            local src = okObj and objs and objs[1] and objs[1].Source
+            if type(src) ~= "string" or src == "" then
+                mewing("F3X", "Failed to load rbxassetid://6695644299")
+                return
+            end
+            local fn, compErr = Executor.loadCode(src)
+            if not fn then
+                mewing("F3X", "Compile error: " .. tostring(compErr):sub(1, 45))
+                return
+            end
+            mewing("F3X", "Loaded successfully")
+            local runOk, runErr = pcall(fn)
+            if not runOk then
+                mewing("F3X", "Runtime error: " .. tostring(runErr):sub(1, 50))
+            end
+        end)
+    end)
+
+    register({ "unf3x", "nof3x", "removef3x" }, function()
+        local removed = 0
+        for _, container in ipairs({ LocalPlayer:FindFirstChildOfClass("Backpack"), LocalPlayer.Character }) do
+            if container then
+                for _, item in ipairs(container:GetChildren()) do
+                    if item:IsA("Tool") and (item.Name:lower():find("f3x", 1, true) or item.Name:lower():find("building tools", 1, true)) then
+                        item:Destroy()
+                        removed += 1
+                    end
+                end
+            end
+        end
+        local uiRoot = Executor.getUiParent()
+        for _, parent in ipairs({ uiRoot, CoreGui, LocalPlayer:FindFirstChildOfClass("PlayerGui") }) do
+            if parent then
+                for _, gui in ipairs(parent:GetChildren()) do
+                    if gui:IsA("ScreenGui") and gui.Name:lower():find("f3x", 1, true) then
+                        gui:Destroy()
+                        removed += 1
+                    end
+                end
+            end
+        end
+        mewing("F3X", "Removed " .. tostring(removed) .. " F3X item(s)")
     end)
 
     register({ "unbtools", "nobtools", "removebtools" }, function()
@@ -4704,16 +4536,6 @@ end
             print(string.format("  %s | %s | Speed %.2f", tr.Name, animId, tr.Speed))
         end
         mewing("AnimsList", tostring(#tracks) .. " tracks printed to F9")
-    end)
-
-    register({ "console", "logviewer", "f9viewer" }, function()
-        local win = ensureConsoleWindow()
-        win.Visible = true
-        if consoleRefreshFn then consoleRefreshFn() end
-    end)
-
-    register({ "unconsole", "closeconsole", "hideconsole" }, function()
-        if consoleFrame then consoleFrame.Visible = false end
     end)
 
     register({ "spectatepart", "viewcursor", "focuscursor" }, function()
@@ -5378,77 +5200,28 @@ end
         return win
     end
 
-    register({ "remotespy", "rspy", "spyremotes" }, function()
-        remoteSpyActive = true
-        for _, c in ipairs(remoteSpyConns) do
-            pcall(function() c:Disconnect() end)
-        end
-        table.clear(remoteSpyConns)
+    register({ "remotespy", "rspy", "spyremotes", "simplespy" }, function()
+        executeExternalScript(
+            "RemoteSpy",
+            "loadstring(game:HttpGet("https://www.rblxscripts.net/raw/roblox-simplespy-v3-view-remotes-functioninfo-spy-remote-to--3b1b9c2d"))()"
+        )
+    end)
 
-        local function logRemote(dir, remoteName, methodName, packedArgs)
-            local formatted = {}
-            for _, a in ipairs(packedArgs) do
-                table.insert(formatted, serializeLuaVal(a))
-            end
-            local line = string.format("[%s] %s:%s(%s)", dir, remoteName, methodName, table.concat(formatted, ", "))
-            print("[RemoteSpy] " .. line)
-            table.insert(consoleLogs, {
-                kind = Enum.MessageType.MessageInfo,
-                text = line,
-                stamp = os.date("%H:%M:%S"),
-            })
-            if #consoleLogs > 150 then table.remove(consoleLogs, 1) end
-            if consoleFrame and consoleFrame.Visible and consoleRefreshFn then
-                consoleRefreshFn()
-            end
-        end
-
-        if not remoteSpyHooked then
-            local hookFn = Executor.getGlobalFn("hookmetamethod")
-            local getMethod = Executor.getGlobalFn("getnamecallmethod")
-            local checkCaller = Executor.getGlobalFn("checkcaller")
-            if hookFn and getMethod then
-                local ok = pcall(function()
-                    local oldNamecall
-                    oldNamecall = hookFn(game, "__namecall", function(self, ...)
-                        local method = getMethod()
-                        if remoteSpyActive and (not checkCaller or not checkCaller()) and (method == "FireServer" or method == "InvokeServer") then
-                            if typeof(self) == "Instance" and (self:IsA("RemoteEvent") or self:IsA("RemoteFunction") or self:IsA("UnreliableRemoteEvent")) then
-                                logRemote("OUT", self:GetFullName(), method, table.pack(...))
-                            end
-                        end
-                        return oldNamecall(self, ...)
-                    end)
-                end)
-                if ok then remoteSpyHooked = true end
-            end
-        end
-
-        for _, rootSvc in ipairs({ ReplicatedStorage, Workspace }) do
-            for _, inst in ipairs(rootSvc:GetDescendants()) do
-                if inst:IsA("RemoteEvent") then
-                    table.insert(remoteSpyConns, inst.OnClientEvent:Connect(function(...)
-                        if remoteSpyActive then
-                            logRemote("IN", inst:GetFullName(), "OnClientEvent", table.pack(...))
-                        end
-                    end))
+    register({ "unremotespy", "unrspy", "stoprspy", "unsimplespy" }, function()
+        local uiRoot = Executor.getUiParent()
+        local closed = 0
+        for _, parent in ipairs({ uiRoot, CoreGui, LocalPlayer:FindFirstChildOfClass("PlayerGui") }) do
+            if parent then
+                for _, gui in ipairs(parent:GetChildren()) do
+                    local n = gui.Name:lower()
+                    if gui:IsA("ScreenGui") and (n:find("simplespy", 1, true) or n:find("remotespy", 1, true)) then
+                        gui:Destroy()
+                        closed += 1
+                    end
                 end
             end
         end
-
-        local win = ensureConsoleWindow()
-        win.Visible = true
-        if consoleRefreshFn then consoleRefreshFn() end
-        mewing("RemoteSpy", if remoteSpyHooked then "Hooked outgoing & incoming remotes" else "Listening incoming OnClientEvent (no hookmetamethod)")
-    end)
-
-    register({ "unremotespy", "unrspy", "stoprspy" }, function()
-        remoteSpyActive = false
-        for _, c in ipairs(remoteSpyConns) do
-            pcall(function() c:Disconnect() end)
-        end
-        table.clear(remoteSpyConns)
-        mewing("RemoteSpy", "Remote logging stopped")
+        mewing("RemoteSpy", if closed > 0 then "Closed SimpleSpy" else "Close SimpleSpy using its window X button")
     end)
 
     register({ "decompile", "decomp", "readscript" }, function(args)
@@ -5808,12 +5581,8 @@ end
 
     sigma.devToolsCleanup = function()
         removeBTools()
-        remoteSpyActive = false
-        for _, c in ipairs(remoteSpyConns) do pcall(function() c:Disconnect() end) end
-        table.clear(remoteSpyConns)
         if dexFrame then dexFrame.Visible = false end
         if dexHighlightBox then dexHighlightBox.Adornee = nil end
-        if consoleFrame then consoleFrame.Visible = false end
         if serverBrowserFrame then serverBrowserFrame.Visible = false end
         if waypointGuiFrame then waypointGuiFrame.Visible = false end
         if playerListGuiFrame then playerListGuiFrame.Visible = false end
