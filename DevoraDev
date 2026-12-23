@@ -19,10 +19,6 @@ local skibOkCore, skibCore = pcall(function()
 end)
 local CoreGui = if skibOkCore then skibCore else nil
 local GroupService = game:GetService("GroupService")
-local rizzOkLog, rizzLog = pcall(function()
-    return game:GetService("LogService")
-end)
-local LogService = if rizzOkLog then rizzLog else nil
 local sigmaOkStats, sigmaStats = pcall(function()
     return game:GetService("Stats")
 end)
@@ -274,7 +270,7 @@ local KEEP_STATE_KEYS = table.freeze({
 local COMMAND_DOCS = table.freeze({
     "dex (dex+, dex++, dexplus, explorer) - Loads and executes official Dex++ via HttpGet.",
     "undex (closedex, hidedex) - Closes the built-in Dex+ Explorer window.",
-    "btools (f3x, buildtools) - Loads and executes WeAreDevs BTools script via HttpGet.",
+    "btools (buildtools) - Loads and executes WeAreDevs BTools script via HttpGet.",
     "unbtools (nobtools, removebtools) - Removes all client-side BTools from Backpack and character.",
     "btselect (selecttool) - Gives a BTool that outlines and inspects clicked parts.",
     "btmove (movetool, dragtool) - Gives a BTool to drag clicked parts smoothly in 3D space.",
@@ -297,13 +293,13 @@ local COMMAND_DOCS = table.freeze({
     "scripts [filter] (listscripts, scriptdump) - Lists LocalScripts and ModuleScripts in console.",
     "sounds [filter] (listsounds, audioids) - Lists active Sound instances and asset IDs.",
     "animslist (listanims, playinganims) - Lists currently playing AnimationTracks and IDs.",
-    "console (logviewer, f9viewer) - Opens a draggable live Output Console window.",
-    "unconsole (closeconsole, hideconsole) - Closes the live Output Console window.",
+    "f3x (f3xtools, f3xbuild) - Loads and executes F3X Building Tools via GetObjects.",
+    "unf3x (nof3x, removef3x) - Removes F3X Building Tools from Backpack and character.",
     "spectatepart (viewcursor, focuscursor) - Focuses camera onto the part under your cursor.",
     "perfhud (memhud, stats) - Shows live FPS, Ping, Memory, and Instance count HUD.",
     "unperfhud (unmemhud, hidestats) - Hides the live performance & memory HUD.",
-    "remotespy (rspy, spyremotes) - Logs outgoing & incoming RemoteEvent/RemoteFunction calls into Console.",
-    "unremotespy (unrspy, stoprspy) - Stops capturing live RemoteEvent & RemoteFunction traffic.",
+    "remotespy (rspy, spyremotes, simplespy) - Loads and executes SimpleSpy V3 RemoteSpy via HttpGet.",
+    "unremotespy (unrspy, stoprspy, unsimplespy) - Closes SimpleSpy V3 RemoteSpy windows if open.",
     "decompile [path] (decomp, readscript) - Decompiles or inspects LocalScripts and ModuleScripts into Console.",
     "searchcmds <word> (findcmd) - Searches all commands and prints matches to console.",
     "dexgoto [path] (inspect, openinst) - Jumps Dex+ Explorer directly to an instance path or hovered part.",
@@ -710,8 +706,8 @@ local COMMAND_DOCS = table.freeze({
     "whois <player> (playerinfo) - Inspects player ID, Age, Team, and HP.",
     "hideui (hidebuttons) - Hides edge < and ? buttons cleanly.",
     "showui (showbuttons) - Shows edge < and ? buttons again.",
-    "antilag (lowparticles) - Disables heavy map particles and trails.",
-    "disablesounds (nosounds, quietworld) - Mutes ambient Workspace sound loops cleanly.",
+    "copyjoin (joinlink, serverurl) - Copies a TeleportToPlaceInstance script to join your server.",
+    "discord (dc, invite, serverlink) - Copies the official Discord invite link to your clipboard.",
     "joingame <placeId> (tpplace, place) - Teleports to another Roblox game PlaceId.",
     "rejoinjob <jobId> (joinjob) - Joins a specific server JobId in this game.",
     "gameinfo [placeId] (ginfo, placeinfo) - Fetches live game players, visits & title.",
@@ -800,13 +796,13 @@ local FEATURE_ROWS = table.freeze({
     { name = "scripts [filter]", desc = "Lists LocalScripts and ModuleScripts in console." },
     { name = "sounds [filter]", desc = "Lists active Sound instances and asset IDs." },
     { name = "animslist", desc = "Lists currently playing AnimationTracks and IDs." },
-    { name = "console", desc = "Opens a draggable live Output Console window." },
-    { name = "unconsole", desc = "Closes the live Output Console window." },
+    { name = "f3x", desc = "Loads and executes F3X Building Tools via GetObjects." },
+    { name = "unf3x", desc = "Removes F3X Building Tools from Backpack and character." },
     { name = "spectatepart", desc = "Focuses camera onto the part under your cursor." },
     { name = "perfhud", desc = "Shows live FPS, Ping, Memory, and Instance count HUD." },
     { name = "unperfhud", desc = "Hides the live performance & memory HUD." },
-    { name = "remotespy", desc = "Logs outgoing & incoming RemoteEvent/RemoteFunction calls into Console." },
-    { name = "unremotespy", desc = "Stops capturing live RemoteEvent & RemoteFunction traffic." },
+    { name = "remotespy", desc = "Loads and executes SimpleSpy V3 RemoteSpy via HttpGet." },
+    { name = "unremotespy", desc = "Closes SimpleSpy V3 RemoteSpy windows if open." },
     { name = "decompile [path]", desc = "Decompiles or inspects LocalScripts and ModuleScripts into Console." },
     { name = "searchcmds <word>", desc = "Searches all commands and prints matches to console." },
     { name = "dexgoto [path]", desc = "Jumps Dex+ Explorer directly to an instance path or hovered part." },
@@ -1213,8 +1209,8 @@ local FEATURE_ROWS = table.freeze({
     { name = "whois <player>", desc = "Inspects player ID, Age, Team, and HP." },
     { name = "hideui", desc = "Hides edge < and ? buttons cleanly." },
     { name = "showui", desc = "Shows edge < and ? buttons again." },
-    { name = "antilag", desc = "Disables heavy map particles and trails." },
-    { name = "disablesounds", desc = "Mutes ambient Workspace sound loops cleanly." },
+    { name = "copyjoin", desc = "Copies a TeleportToPlaceInstance script to join your server." },
+    { name = "discord", desc = "Copies the official Discord invite link to your clipboard." },
     { name = "joingame <placeId>", desc = "Teleports to another Roblox game PlaceId." },
     { name = "rejoinjob <jobId>", desc = "Joins a specific server JobId in this game." },
     { name = "gameinfo [placeId]", desc = "Fetches live game players, visits & title." },
@@ -3236,17 +3232,8 @@ end
     local dexRefreshFn = nil
     local dexHighlightBox = nil
 
-    local consoleFrame = nil
-    local consoleLogs = {}
-    local consoleConn = nil
-    local consoleRefreshFn = nil
-    local consoleFilterText = ""
-
     local btoolsRotateStep = 15
     local btoolsGridStep = 0
-    local remoteSpyActive = false
-    local remoteSpyHooked = false
-    local remoteSpyConns = {}
     local serverBrowserFrame = nil
     local serverBrowserRefreshFn = nil
     local waypointGuiFrame = nil
@@ -4162,211 +4149,6 @@ end
         return win
     end
 
-    local function ensureConsoleWindow()
-        if consoleFrame and consoleFrame.Parent then
-            return consoleFrame
-        end
-
-        local win = spawnChad("Frame", {
-            Name = "OutputConsoleWindow",
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.58),
-            Size = UDim2.fromOffset(456, 260),
-            BackgroundColor3 = Color3.fromRGB(22, 22, 27),
-            BackgroundTransparency = 0.06,
-            BorderSizePixel = 0,
-            Visible = false,
-            ZIndex = 44,
-            Parent = UI.screenGui,
-        })
-        dripCorner(win, UDim.new(0, 12))
-        dripStroke(win, Color3.fromRGB(255, 255, 255), 0.82, 1)
-
-        local header = spawnChad("Frame", {
-            Size = UDim2.new(1, 0, 0, 30),
-            BackgroundColor3 = Color3.fromRGB(16, 16, 20),
-            BorderSizePixel = 0,
-            ZIndex = 45,
-            Parent = win,
-        })
-        dripCorner(header, UDim.new(0, 12))
-
-        spawnChad("TextLabel", {
-            BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(12, 0),
-            Size = UDim2.new(1, -140, 1, 0),
-            Font = Enum.Font.GothamBold,
-            TextSize = 12,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "Output Console",
-            ZIndex = 46,
-            Parent = header,
-        })
-
-        local copyBtn = spawnChad("TextButton", {
-            Position = UDim2.new(1, -114, 0, 4),
-            Size = UDim2.fromOffset(42, 22),
-            BackgroundColor3 = Color3.fromRGB(48, 48, 56),
-            Font = Enum.Font.GothamSemibold,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "Copy",
-            ZIndex = 46,
-            Parent = header,
-        })
-        dripCorner(copyBtn, UDim.new(0, 6))
-
-        local clearBtn = spawnChad("TextButton", {
-            Position = UDim2.new(1, -68, 0, 4),
-            Size = UDim2.fromOffset(36, 22),
-            BackgroundColor3 = Color3.fromRGB(48, 48, 56),
-            Font = Enum.Font.GothamSemibold,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "Clr",
-            ZIndex = 46,
-            Parent = header,
-        })
-        dripCorner(clearBtn, UDim.new(0, 6))
-
-        local closeBtn = spawnChad("TextButton", {
-            Position = UDim2.new(1, -28, 0, 4),
-            Size = UDim2.fromOffset(22, 22),
-            BackgroundColor3 = Color3.fromRGB(64, 42, 46),
-            Font = Enum.Font.GothamBold,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            Text = "X",
-            ZIndex = 46,
-            Parent = header,
-        })
-        dripCorner(closeBtn, UDim.new(0, 6))
-
-        attachDragFrame(header, win)
-
-        local filterBox = spawnChad("TextBox", {
-            Position = UDim2.fromOffset(8, 34),
-            Size = UDim2.new(1, -16, 0, 22),
-            BackgroundColor3 = Color3.fromRGB(16, 16, 20),
-            Font = Enum.Font.Gotham,
-            TextSize = 10,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            PlaceholderText = "Filter console logs...",
-            PlaceholderColor3 = Color3.fromRGB(145, 145, 155),
-            ClearTextOnFocus = false,
-            Text = "",
-            ZIndex = 45,
-            Parent = win,
-        })
-        dripCorner(filterBox, UDim.new(0, 5))
-
-        local logScroll = spawnChad("ScrollingFrame", {
-            Position = UDim2.fromOffset(8, 60),
-            Size = UDim2.new(1, -16, 1, -68),
-            BackgroundColor3 = Color3.fromRGB(15, 15, 19),
-            BorderSizePixel = 0,
-            ScrollBarThickness = 4,
-            CanvasSize = UDim2.fromOffset(0, 0),
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            ZIndex = 45,
-            Parent = win,
-        })
-        dripCorner(logScroll, UDim.new(0, 8))
-        spawnChad("UIListLayout", {
-            Padding = UDim.new(0, 2),
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Parent = logScroll,
-        })
-        spawnChad("UIPadding", {
-            PaddingTop = UDim.new(0, 4),
-            PaddingBottom = UDim.new(0, 4),
-            PaddingLeft = UDim.new(0, 6),
-            PaddingRight = UDim.new(0, 6),
-            Parent = logScroll,
-        })
-
-        local function renderLogs()
-            for _, ch in ipairs(logScroll:GetChildren()) do
-                if ch:IsA("TextLabel") then
-                    ch:Destroy()
-                end
-            end
-            local flt = consoleFilterText:lower()
-            for idx, entry in ipairs(consoleLogs) do
-                if flt == "" or entry.text:lower():find(flt, 1, true) then
-                    local clr = Color3.fromRGB(228, 228, 236)
-                    if entry.kind == Enum.MessageType.MessageWarning then
-                        clr = Color3.fromRGB(255, 205, 110)
-                    elseif entry.kind == Enum.MessageType.MessageError then
-                        clr = Color3.fromRGB(255, 118, 118)
-                    elseif entry.kind == Enum.MessageType.MessageInfo then
-                        clr = Color3.fromRGB(145, 195, 255)
-                    end
-                    spawnChad("TextLabel", {
-                        Size = UDim2.new(1, 0, 0, 0),
-                        AutomaticSize = Enum.AutomaticSize.Y,
-                        BackgroundTransparency = 1,
-                        Font = Enum.Font.Code,
-                        TextSize = 10,
-                        TextWrapped = true,
-                        TextXAlignment = Enum.TextXAlignment.Left,
-                        TextColor3 = clr,
-                        Text = "[" .. entry.stamp .. "] " .. entry.text,
-                        LayoutOrder = idx,
-                        ZIndex = 46,
-                        Parent = logScroll,
-                    })
-                end
-            end
-        end
-
-        copyBtn.MouseButton1Click:Connect(function()
-            local lines = {}
-            for _, e in ipairs(consoleLogs) do
-                table.insert(lines, "[" .. e.stamp .. "] " .. e.text)
-            end
-            Executor.setClipboard(table.concat(lines, "\n"))
-            mewing("Console", "Copied " .. tostring(#lines) .. " log lines")
-        end)
-        clearBtn.MouseButton1Click:Connect(function()
-            table.clear(consoleLogs)
-            renderLogs()
-        end)
-        closeBtn.MouseButton1Click:Connect(function()
-            win.Visible = false
-        end)
-        filterBox:GetPropertyChangedSignal("Text"):Connect(function()
-            consoleFilterText = filterBox.Text
-            renderLogs()
-        end)
-
-        consoleRefreshFn = renderLogs
-        consoleFrame = win
-        return win
-    end
-
-    if not consoleConn and LogService then
-        pcall(function()
-            consoleConn = LogService.MessageOut:Connect(function(message, msgType)
-                table.insert(consoleLogs, {
-                    kind = msgType,
-                    text = message,
-                    stamp = os.date("%H:%M:%S"),
-                })
-                if #consoleLogs > 150 then
-                    table.remove(consoleLogs, 1)
-                end
-                if consoleFrame and consoleFrame.Visible and consoleRefreshFn then
-                    consoleRefreshFn()
-                end
-            end)
-            if consoleConn then
-                brainrot:Give(consoleConn)
-            end
-        end)
-    end
-
     local function ensurePerfHud()
         if perfHudLabel and perfHudLabel.Parent then
             return perfHudLabel
@@ -4425,11 +4207,61 @@ end
         if dexHighlightBox then dexHighlightBox.Adornee = nil end
     end)
 
-    register({ "btools", "f3x", "buildtools" }, function()
+    register({ "btools", "buildtools" }, function()
         executeExternalScript(
             "BTools",
             "https://cdn.wearedevs.net/scripts/BTools.txt"
         )
+    end)
+
+    register({ "f3x", "f3xtools", "f3xbuild" }, function()
+        mewing("F3X", "Loading F3X Building Tools...")
+        task.spawn(function()
+            local okObj, objs = pcall(function()
+                return game:GetObjects("rbxassetid://6695644299")
+            end)
+            local src = okObj and objs and objs[1] and objs[1].Source
+            if type(src) ~= "string" or src == "" then
+                mewing("F3X", "Failed to load rbxassetid://6695644299")
+                return
+            end
+            local fn, compErr = Executor.loadCode(src)
+            if not fn then
+                mewing("F3X", "Compile error: " .. tostring(compErr):sub(1, 45))
+                return
+            end
+            mewing("F3X", "Loaded successfully")
+            local runOk, runErr = pcall(fn)
+            if not runOk then
+                mewing("F3X", "Runtime error: " .. tostring(runErr):sub(1, 50))
+            end
+        end)
+    end)
+
+    register({ "unf3x", "nof3x", "removef3x" }, function()
+        local removed = 0
+        for _, container in ipairs({ LocalPlayer:FindFirstChildOfClass("Backpack"), LocalPlayer.Character }) do
+            if container then
+                for _, item in ipairs(container:GetChildren()) do
+                    if item:IsA("Tool") and (item.Name:lower():find("f3x", 1, true) or item.Name:lower():find("building tools", 1, true)) then
+                        item:Destroy()
+                        removed += 1
+                    end
+                end
+            end
+        end
+        local uiRoot = Executor.getUiParent()
+        for _, parent in ipairs({ uiRoot, CoreGui, LocalPlayer:FindFirstChildOfClass("PlayerGui") }) do
+            if parent then
+                for _, gui in ipairs(parent:GetChildren()) do
+                    if gui:IsA("ScreenGui") and gui.Name:lower():find("f3x", 1, true) then
+                        gui:Destroy()
+                        removed += 1
+                    end
+                end
+            end
+        end
+        mewing("F3X", "Removed " .. tostring(removed) .. " F3X item(s)")
     end)
 
     register({ "unbtools", "nobtools", "removebtools" }, function()
@@ -4704,16 +4536,6 @@ end
             print(string.format("  %s | %s | Speed %.2f", tr.Name, animId, tr.Speed))
         end
         mewing("AnimsList", tostring(#tracks) .. " tracks printed to F9")
-    end)
-
-    register({ "console", "logviewer", "f9viewer" }, function()
-        local win = ensureConsoleWindow()
-        win.Visible = true
-        if consoleRefreshFn then consoleRefreshFn() end
-    end)
-
-    register({ "unconsole", "closeconsole", "hideconsole" }, function()
-        if consoleFrame then consoleFrame.Visible = false end
     end)
 
     register({ "spectatepart", "viewcursor", "focuscursor" }, function()
@@ -5378,77 +5200,28 @@ end
         return win
     end
 
-    register({ "remotespy", "rspy", "spyremotes" }, function()
-        remoteSpyActive = true
-        for _, c in ipairs(remoteSpyConns) do
-            pcall(function() c:Disconnect() end)
-        end
-        table.clear(remoteSpyConns)
+    register({ "remotespy", "rspy", "spyremotes", "simplespy" }, function()
+        executeExternalScript(
+            "RemoteSpy",
+            "https://www.rblxscripts.net/raw/roblox-simplespy-v3-view-remotes-functioninfo-spy-remote-to--3b1b9c2d"
+        )
+    end)
 
-        local function logRemote(dir, remoteName, methodName, packedArgs)
-            local formatted = {}
-            for _, a in ipairs(packedArgs) do
-                table.insert(formatted, serializeLuaVal(a))
-            end
-            local line = string.format("[%s] %s:%s(%s)", dir, remoteName, methodName, table.concat(formatted, ", "))
-            print("[RemoteSpy] " .. line)
-            table.insert(consoleLogs, {
-                kind = Enum.MessageType.MessageInfo,
-                text = line,
-                stamp = os.date("%H:%M:%S"),
-            })
-            if #consoleLogs > 150 then table.remove(consoleLogs, 1) end
-            if consoleFrame and consoleFrame.Visible and consoleRefreshFn then
-                consoleRefreshFn()
-            end
-        end
-
-        if not remoteSpyHooked then
-            local hookFn = Executor.getGlobalFn("hookmetamethod")
-            local getMethod = Executor.getGlobalFn("getnamecallmethod")
-            local checkCaller = Executor.getGlobalFn("checkcaller")
-            if hookFn and getMethod then
-                local ok = pcall(function()
-                    local oldNamecall
-                    oldNamecall = hookFn(game, "__namecall", function(self, ...)
-                        local method = getMethod()
-                        if remoteSpyActive and (not checkCaller or not checkCaller()) and (method == "FireServer" or method == "InvokeServer") then
-                            if typeof(self) == "Instance" and (self:IsA("RemoteEvent") or self:IsA("RemoteFunction") or self:IsA("UnreliableRemoteEvent")) then
-                                logRemote("OUT", self:GetFullName(), method, table.pack(...))
-                            end
-                        end
-                        return oldNamecall(self, ...)
-                    end)
-                end)
-                if ok then remoteSpyHooked = true end
-            end
-        end
-
-        for _, rootSvc in ipairs({ ReplicatedStorage, Workspace }) do
-            for _, inst in ipairs(rootSvc:GetDescendants()) do
-                if inst:IsA("RemoteEvent") then
-                    table.insert(remoteSpyConns, inst.OnClientEvent:Connect(function(...)
-                        if remoteSpyActive then
-                            logRemote("IN", inst:GetFullName(), "OnClientEvent", table.pack(...))
-                        end
-                    end))
+    register({ "unremotespy", "unrspy", "stoprspy", "unsimplespy" }, function()
+        local uiRoot = Executor.getUiParent()
+        local closed = 0
+        for _, parent in ipairs({ uiRoot, CoreGui, LocalPlayer:FindFirstChildOfClass("PlayerGui") }) do
+            if parent then
+                for _, gui in ipairs(parent:GetChildren()) do
+                    local n = gui.Name:lower()
+                    if gui:IsA("ScreenGui") and (n:find("simplespy", 1, true) or n:find("remotespy", 1, true)) then
+                        gui:Destroy()
+                        closed += 1
+                    end
                 end
             end
         end
-
-        local win = ensureConsoleWindow()
-        win.Visible = true
-        if consoleRefreshFn then consoleRefreshFn() end
-        mewing("RemoteSpy", if remoteSpyHooked then "Hooked outgoing & incoming remotes" else "Listening incoming OnClientEvent (no hookmetamethod)")
-    end)
-
-    register({ "unremotespy", "unrspy", "stoprspy" }, function()
-        remoteSpyActive = false
-        for _, c in ipairs(remoteSpyConns) do
-            pcall(function() c:Disconnect() end)
-        end
-        table.clear(remoteSpyConns)
-        mewing("RemoteSpy", "Remote logging stopped")
+        mewing("RemoteSpy", if closed > 0 then "Closed SimpleSpy" else "Close SimpleSpy using its window X button")
     end)
 
     register({ "decompile", "decomp", "readscript" }, function(args)
@@ -5808,12 +5581,8 @@ end
 
     sigma.devToolsCleanup = function()
         removeBTools()
-        remoteSpyActive = false
-        for _, c in ipairs(remoteSpyConns) do pcall(function() c:Disconnect() end) end
-        table.clear(remoteSpyConns)
         if dexFrame then dexFrame.Visible = false end
         if dexHighlightBox then dexHighlightBox.Adornee = nil end
-        if consoleFrame then consoleFrame.Visible = false end
         if serverBrowserFrame then serverBrowserFrame.Visible = false end
         if waypointGuiFrame then waypointGuiFrame.Visible = false end
         if playerListGuiFrame then playerListGuiFrame.Visible = false end
@@ -9058,11 +8827,26 @@ local queueTeleportReload
     register({ "hideui", "hidebuttons" }, function()
         if UI.edgeToggle then UI.edgeToggle.Visible = false end
         if UI.helpButton then UI.helpButton.Visible = false end
-        mewing("AdminTools", "Corner buttons hidden. Type " .. Prefix .. "showui to restore")
+        if UI.consoleToggle then UI.consoleToggle.Visible = false end
+        if UI.bookToggle then UI.bookToggle.Visible = false end
+        if UI.cmdToggle then UI.cmdToggle.BackgroundTransparency = 0.55 end
+        mewing("AdminTools", "Corner buttons hidden. Run " .. Prefix .. "showui in >_ to restore")
     end)
     register({ "showui", "showbuttons" }, function()
         if UI.edgeToggle then UI.edgeToggle.Visible = true end
         if UI.helpButton then UI.helpButton.Visible = true end
+        if UI.consoleToggle then
+            UI.consoleToggle.Visible = true
+            UI.consoleToggle.BackgroundTransparency = 0.12
+        end
+        if UI.bookToggle then
+            UI.bookToggle.Visible = true
+            UI.bookToggle.BackgroundTransparency = 0.12
+        end
+        if UI.cmdToggle then
+            UI.cmdToggle.Visible = true
+            UI.cmdToggle.BackgroundTransparency = 0.12
+        end
     end)
 end)()
 
@@ -9672,7 +9456,9 @@ do
 
     local function getThemePanels()
         return {
-            UI.featuresPanel, UI.drawer, UI.countdownLabel, UI.stopwatchLabel, UI.noteHudLabel,
+            UI.featuresPanel, UI.consolePanel, UI.drawer, UI.cmdDrawer,
+            UI.consoleToggle, UI.cmdToggle, UI.bookToggle,
+            UI.countdownLabel, UI.stopwatchLabel, UI.noteHudLabel,
             UI.hudCoordsLabel, UI.fpsHudLabel, UI.targetHudLabel, UI.compassLabel,
             UI.speedHudLabel, UI.timeHudLabel, UI.playerHudLabel, UI.measureHudLabel, UI.radarFrame,
         }
@@ -9693,9 +9479,18 @@ do
             if p then p.BackgroundColor3 = baseCol end
         end
         if UI.customBox then UI.customBox.BackgroundColor3 = rowCol end
+        if UI.cmdBox then UI.cmdBox.BackgroundColor3 = rowCol end
+        if UI.cmdRunBtn then UI.cmdRunBtn.BackgroundColor3 = rowCol end
         if UI.fpSearch then UI.fpSearch.BackgroundColor3 = rowCol end
+        if UI.consoleSearch then UI.consoleSearch.BackgroundColor3 = rowCol end
+        if UI.consoleClearBtn then UI.consoleClearBtn.BackgroundColor3 = rowCol end
+        if UI.consoleCopyBtn then UI.consoleCopyBtn.BackgroundColor3 = rowCol end
+        if UI.consoleDevBtn then UI.consoleDevBtn.BackgroundColor3 = rowCol end
         for _, w in ipairs(UI.featureRowWidgets or {}) do
             if w.frame then w.frame.BackgroundColor3 = rowCol end
+        end
+        for _, cf in ipairs(UI.consoleRowFrames or {}) do
+            if cf and cf.Parent then cf.BackgroundColor3 = rowCol end
         end
         mewing("CustomUI", "AdminTools panel theme updated")
     end)
@@ -9727,11 +9522,23 @@ do
                 p.BackgroundTransparency = 0.1
             end
         end
+        if UI.consoleToggle then UI.consoleToggle.BackgroundTransparency = 0.12 end
+        if UI.cmdToggle then UI.cmdToggle.BackgroundTransparency = 0.12 end
+        if UI.bookToggle then UI.bookToggle.BackgroundTransparency = 0.12 end
         if UI.customBox then UI.customBox.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
+        if UI.cmdBox then UI.cmdBox.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
+        if UI.cmdRunBtn then UI.cmdRunBtn.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
         if UI.fpSearch then UI.fpSearch.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
+        if UI.consoleSearch then UI.consoleSearch.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
+        if UI.consoleClearBtn then UI.consoleClearBtn.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
+        if UI.consoleCopyBtn then UI.consoleCopyBtn.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
+        if UI.consoleDevBtn then UI.consoleDevBtn.BackgroundColor3 = Color3.fromRGB(66, 66, 74) end
         for _, w in ipairs(UI.featureRowWidgets or {}) do
             if w.frame then w.frame.BackgroundColor3 = defRow end
             if w.cmdLbl then w.cmdLbl.TextSize = 12 end
+        end
+        for _, cf in ipairs(UI.consoleRowFrames or {}) do
+            if cf and cf.Parent then cf.BackgroundColor3 = defRow end
         end
         mewing("ResetUI", "AdminTools theme restored to default")
     end)
@@ -9887,9 +9694,215 @@ do
         end
     end)
 
+    local consoleToggle = spawnChad("TextButton", {
+        Name = "SideConsoleViewerButton",
+        Size = UDim2.fromOffset(34, 34),
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -6, 0.5, -88),
+        BackgroundColor3 = Color3.fromRGB(48, 48, 54),
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "",
+        ZIndex = 20,
+        Parent = screenGui,
+    })
+    dripCorner(consoleToggle, UDim.new(0, 9))
+    dripStroke(consoleToggle, Color3.fromRGB(220, 220, 230), 0.55, 1)
+
+    local consoleIconFrame = spawnChad("Frame", {
+        Name = "ConsoleIcon",
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(18, 14),
+        ZIndex = 21,
+        Parent = consoleToggle,
+    })
+    dripCorner(consoleIconFrame, UDim.new(0, 3))
+    dripStroke(consoleIconFrame, Color3.fromRGB(255, 255, 255), 0.05, 1.4)
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(1, 3),
+        Size = UDim2.new(1, -2, 0, 1),
+        ZIndex = 22,
+        Parent = consoleIconFrame,
+    })
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(3, 6),
+        Size = UDim2.fromOffset(7, 2),
+        ZIndex = 22,
+        Parent = consoleIconFrame,
+    })
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(3, 10),
+        Size = UDim2.fromOffset(11, 2),
+        ZIndex = 22,
+        Parent = consoleIconFrame,
+    })
+
+    local cmdToggle = spawnChad("TextButton", {
+        Name = "SideConsoleButton",
+        Size = UDim2.fromOffset(34, 34),
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -6, 0.5, -48),
+        BackgroundColor3 = Color3.fromRGB(48, 48, 54),
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = ">_",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 15,
+        Font = Enum.Font.Code,
+        ZIndex = 20,
+        Parent = screenGui,
+    })
+    dripCorner(cmdToggle, UDim.new(0, 9))
+    dripStroke(cmdToggle, Color3.fromRGB(220, 220, 230), 0.55, 1)
+
+    local bookToggle = spawnChad("TextButton", {
+        Name = "SideBookHelpButton",
+        Size = UDim2.fromOffset(34, 34),
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -6, 0.5, 48),
+        BackgroundColor3 = Color3.fromRGB(48, 48, 54),
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "",
+        ZIndex = 20,
+        Parent = screenGui,
+    })
+    dripCorner(bookToggle, UDim.new(0, 9))
+    dripStroke(bookToggle, Color3.fromRGB(220, 220, 230), 0.55, 1)
+
+    local bookLeftPage = spawnChad("Frame", {
+        Name = "BookLeftPage",
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = 0.85,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(8, 10),
+        Size = UDim2.fromOffset(9, 14),
+        ZIndex = 21,
+        Parent = bookToggle,
+    })
+    dripCorner(bookLeftPage, UDim.new(0, 2))
+    dripStroke(bookLeftPage, Color3.fromRGB(255, 255, 255), 0.05, 1.3)
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(2, 4),
+        Size = UDim2.fromOffset(5, 1),
+        ZIndex = 22,
+        Parent = bookLeftPage,
+    })
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(2, 8),
+        Size = UDim2.fromOffset(5, 1),
+        ZIndex = 22,
+        Parent = bookLeftPage,
+    })
+
+    local bookRightPage = spawnChad("Frame", {
+        Name = "BookRightPage",
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = 0.85,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(17, 10),
+        Size = UDim2.fromOffset(9, 14),
+        ZIndex = 21,
+        Parent = bookToggle,
+    })
+    dripCorner(bookRightPage, UDim.new(0, 2))
+    dripStroke(bookRightPage, Color3.fromRGB(255, 255, 255), 0.05, 1.3)
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(2, 4),
+        Size = UDim2.fromOffset(5, 1),
+        ZIndex = 22,
+        Parent = bookRightPage,
+    })
+    spawnChad("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(2, 8),
+        Size = UDim2.fromOffset(5, 1),
+        ZIndex = 22,
+        Parent = bookRightPage,
+    })
+
+    local cmdDrawer = spawnChad("Frame", {
+        Name = "CommandBarDrawer",
+        Size = UDim2.fromOffset(228, 42),
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(1, 14, 0.5, -48),
+        BackgroundColor3 = Color3.fromRGB(48, 48, 54),
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        ZIndex = 20,
+        Parent = screenGui,
+    })
+    dripCorner(cmdDrawer, UDim.new(0, 12))
+    dripStroke(cmdDrawer, Color3.fromRGB(220, 220, 230), 0.7, 1)
+
+    local cmdBox = spawnChad("TextBox", {
+        Name = "CommandTextBox",
+        Position = UDim2.fromOffset(6, 6),
+        Size = UDim2.new(1, -44, 1, -12),
+        PlaceholderText = "Command (" .. Prefix .. "fly, cmds...)",
+        Text = "",
+        ClearTextOnFocus = false,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        PlaceholderColor3 = Color3.fromRGB(195, 195, 208),
+        BackgroundColor3 = Color3.fromRGB(66, 66, 74),
+        BackgroundTransparency = 0.05,
+        BorderSizePixel = 0,
+        TextSize = 14,
+        Font = Enum.Font.Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 22,
+        Parent = cmdDrawer,
+    })
+    dripCorner(cmdBox, UDim.new(0, 8))
+    dripStroke(cmdBox, Color3.fromRGB(220, 220, 230), 0.75, 1)
+
+    local cmdRunBtn = spawnChad("TextButton", {
+        Name = "CommandRunButton",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -6, 0.5, 0),
+        Size = UDim2.fromOffset(30, 30),
+        BackgroundColor3 = Color3.fromRGB(66, 66, 74),
+        BackgroundTransparency = 0.05,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = ">",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 15,
+        Font = Enum.Font.GothamBold,
+        ZIndex = 22,
+        Parent = cmdDrawer,
+    })
+    dripCorner(cmdRunBtn, UDim.new(0, 8))
+    dripStroke(cmdRunBtn, Color3.fromRGB(220, 220, 230), 0.7, 1)
+
     UI.edgeToggle = edgeToggle
     UI.drawer = drawer
     UI.customBox = customBox
+    UI.consoleToggle = consoleToggle
+    UI.cmdToggle = cmdToggle
+    UI.bookToggle = bookToggle
+    UI.cmdDrawer = cmdDrawer
+    UI.cmdBox = cmdBox
+    UI.cmdRunBtn = cmdRunBtn
 end
 
 do
@@ -10014,13 +10027,15 @@ do
 
     local featureRowWidgets = {}
     for idx, item in ipairs(FEATURE_ROWS) do
-        local row = spawnChad("Frame", {
+        local row = spawnChad("TextButton", {
             Name = "Feat_" .. tostring(idx),
             LayoutOrder = idx,
             Size = UDim2.new(1, -6, 0, 38),
             BackgroundColor3 = Color3.fromRGB(64, 64, 72),
             BackgroundTransparency = 0.15,
             BorderSizePixel = 0,
+            AutoButtonColor = true,
+            Text = "",
             ZIndex = 26,
             Parent = fpScroll,
         })
@@ -10054,6 +10069,12 @@ do
             Parent = row,
         })
 
+        row.MouseButton1Click:Connect(function()
+            if sigma.prefillCommand then
+                sigma.prefillCommand(item.name)
+            end
+        end)
+
         table.insert(featureRowWidgets, {
             frame = row,
             cmdLbl = cmdLbl,
@@ -10080,8 +10101,326 @@ do
 end
 
 do
+    local screenGui = UI.screenGui
+
+    local consolePanel = spawnChad("Frame", {
+        Name = "ConsolePanel",
+        Size = UDim2.new(0.86, 0, 0.82, 0),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(1, 240, 0.5, 0),
+        BackgroundColor3 = Color3.fromRGB(48, 48, 54),
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        ZIndex = 25,
+        Parent = screenGui,
+    })
+    dripCorner(consolePanel, UDim.new(0, 14))
+    spawnChad("UISizeConstraint", {
+        MaxSize = Vector2.new(380, 440),
+        MinSize = Vector2.new(260, 240),
+        Parent = consolePanel,
+    })
+    dripStroke(consolePanel, Color3.fromRGB(220, 220, 230), 0.7, 1)
+    spawnChad("UIPadding", {
+        PaddingTop = UDim.new(0, 12),
+        PaddingBottom = UDim.new(0, 12),
+        PaddingLeft = UDim.new(0, 12),
+        PaddingRight = UDim.new(0, 12),
+        Parent = consolePanel,
+    })
+
+    spawnChad("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(0, 1),
+        Size = UDim2.new(1, -34, 0, 24),
+        Text = "AdminTools  •  Console",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 18,
+        Font = Enum.Font.FredokaOne,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 26,
+        Parent = consolePanel,
+    })
+
+    local consoleClose = spawnChad("TextButton", {
+        Name = "CloseConsoleButton",
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 0, 0, 0),
+        Size = UDim2.fromOffset(26, 26),
+        Text = "X",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 15,
+        Font = Enum.Font.GothamMedium,
+        ZIndex = 27,
+        Parent = consolePanel,
+    })
+
+    local consoleSearch = spawnChad("TextBox", {
+        Name = "ConsoleSearch",
+        Position = UDim2.fromOffset(0, 32),
+        Size = UDim2.new(1, -124, 0, 30),
+        PlaceholderText = "Filter logs...",
+        Text = "",
+        ClearTextOnFocus = false,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        PlaceholderColor3 = Color3.fromRGB(230, 230, 238),
+        BackgroundColor3 = Color3.fromRGB(66, 66, 74),
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        TextSize = 13,
+        Font = Enum.Font.Gotham,
+        ZIndex = 26,
+        Parent = consolePanel,
+    })
+    dripCorner(consoleSearch, UDim.new(0, 8))
+    spawnChad("UIPadding", {
+        PaddingLeft = UDim.new(0, 10),
+        PaddingRight = UDim.new(0, 10),
+        Parent = consoleSearch,
+    })
+    dripStroke(consoleSearch, Color3.fromRGB(220, 220, 230), 0.78, 1)
+
+    local consoleClearBtn = spawnChad("TextButton", {
+        Name = "ConsoleClearButton",
+        Position = UDim2.new(1, -118, 0, 32),
+        Size = UDim2.fromOffset(42, 30),
+        BackgroundColor3 = Color3.fromRGB(66, 66, 74),
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "Clear",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 12,
+        Font = Enum.Font.GothamMedium,
+        ZIndex = 26,
+        Parent = consolePanel,
+    })
+    dripCorner(consoleClearBtn, UDim.new(0, 8))
+    dripStroke(consoleClearBtn, Color3.fromRGB(220, 220, 230), 0.78, 1)
+
+    local consoleCopyBtn = spawnChad("TextButton", {
+        Name = "ConsoleCopyButton",
+        Position = UDim2.new(1, -72, 0, 32),
+        Size = UDim2.fromOffset(40, 30),
+        BackgroundColor3 = Color3.fromRGB(66, 66, 74),
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "Copy",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 12,
+        Font = Enum.Font.GothamMedium,
+        ZIndex = 26,
+        Parent = consolePanel,
+    })
+    dripCorner(consoleCopyBtn, UDim.new(0, 8))
+    dripStroke(consoleCopyBtn, Color3.fromRGB(220, 220, 230), 0.78, 1)
+
+    local consoleDevBtn = spawnChad("TextButton", {
+        Name = "ConsoleDevButton",
+        Position = UDim2.new(1, -28, 0, 32),
+        Size = UDim2.fromOffset(28, 30),
+        BackgroundColor3 = Color3.fromRGB(66, 66, 74),
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "F9",
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        ZIndex = 26,
+        Parent = consolePanel,
+    })
+    dripCorner(consoleDevBtn, UDim.new(0, 8))
+    dripStroke(consoleDevBtn, Color3.fromRGB(220, 220, 230), 0.78, 1)
+
+    local consoleScroll = spawnChad("ScrollingFrame", {
+        Name = "ConsoleLogList",
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, 70),
+        Size = UDim2.new(1, 0, 1, -70),
+        ScrollBarThickness = 4,
+        ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+        CanvasSize = UDim2.fromOffset(0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ZIndex = 26,
+        Parent = consolePanel,
+    })
+
+    spawnChad("UIListLayout", {
+        Padding = UDim.new(0, 5),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        Parent = consoleScroll,
+    })
+
+    local consoleEntries = {}
+    local consoleRowFrames = {}
+    local logSeq = 0
+    local MAX_CONSOLE_LOGS = 120
+
+    local function getLogStyle(msgType)
+        if msgType == Enum.MessageType.MessageError then
+            return "ERR", Color3.fromRGB(255, 130, 130)
+        elseif msgType == Enum.MessageType.MessageWarning then
+            return "WARN", Color3.fromRGB(255, 215, 115)
+        elseif msgType == Enum.MessageType.MessageInfo then
+            return "INFO", Color3.fromRGB(165, 210, 255)
+        end
+        return "OUT", Color3.fromRGB(245, 245, 250)
+    end
+
+    local function matchesConsoleFilter(entry, q)
+        if q == "" then return true end
+        return (entry.rawLower:find(q, 1, true) ~= nil)
+    end
+
+    local function appendConsoleLog(msg, msgType)
+        local textStr = tostring(msg or "")
+        if textStr == "" then return end
+        local tag, col = getLogStyle(msgType)
+        logSeq += 1
+        local lineText = string.format("[%s] %s", tag, textStr)
+
+        local row = spawnChad("Frame", {
+            Name = "Log_" .. tostring(logSeq),
+            LayoutOrder = logSeq,
+            Size = UDim2.new(1, -6, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundColor3 = Color3.fromRGB(64, 64, 72),
+            BackgroundTransparency = 0.15,
+            BorderSizePixel = 0,
+            ZIndex = 26,
+            Parent = consoleScroll,
+        })
+        dripCorner(row, UDim.new(0, 8))
+        spawnChad("UIPadding", {
+            PaddingTop = UDim.new(0, 6),
+            PaddingBottom = UDim.new(0, 6),
+            PaddingLeft = UDim.new(0, 10),
+            PaddingRight = UDim.new(0, 10),
+            Parent = row,
+        })
+
+        spawnChad("TextLabel", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Font = Enum.Font.Code,
+            TextSize = 12,
+            TextColor3 = col,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Top,
+            TextWrapped = true,
+            Text = lineText,
+            ZIndex = 27,
+            Parent = row,
+        })
+
+        local q = consoleSearch.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+        local entry = {
+            frame = row,
+            line = lineText,
+            rawLower = lineText:lower(),
+        }
+        row.Visible = matchesConsoleFilter(entry, q)
+        table.insert(consoleEntries, entry)
+        table.insert(consoleRowFrames, row)
+
+        if #consoleEntries > MAX_CONSOLE_LOGS then
+            local oldest = table.remove(consoleEntries, 1)
+            table.remove(consoleRowFrames, 1)
+            if oldest and oldest.frame then
+                oldest.frame:Destroy()
+            end
+        end
+    end
+
+    consoleSearch:GetPropertyChangedSignal("Text"):Connect(function()
+        local q = consoleSearch.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+        for _, entry in ipairs(consoleEntries) do
+            if entry.frame then
+                entry.frame.Visible = matchesConsoleFilter(entry, q)
+            end
+        end
+    end)
+
+    consoleClearBtn.MouseButton1Click:Connect(function()
+        for _, entry in ipairs(consoleEntries) do
+            if entry.frame then
+                entry.frame:Destroy()
+            end
+        end
+        table.clear(consoleEntries)
+        table.clear(consoleRowFrames)
+    end)
+
+    consoleCopyBtn.MouseButton1Click:Connect(function()
+        local lines = {}
+        for _, entry in ipairs(consoleEntries) do
+            if entry.frame and entry.frame.Visible then
+                table.insert(lines, entry.line)
+            end
+        end
+        if #lines == 0 then
+            mewing("Console", "No logs to copy")
+            return
+        end
+        local copied = Executor.setClipboard(table.concat(lines, "\n"))
+        mewing("Console", if copied then "Copied " .. tostring(#lines) .. " log lines" else "Clipboard unavailable")
+    end)
+
+    consoleDevBtn.MouseButton1Click:Connect(function()
+        local ok, vis = pcall(function()
+            return StarterGui:GetCore("DevConsoleVisible")
+        end)
+        pcall(function()
+            StarterGui:SetCore("DevConsoleVisible", if ok then not vis else true)
+        end)
+    end)
+
+    appendConsoleLog("AdminTools console ready (500 commands)", Enum.MessageType.MessageInfo)
+
+    local okLogSvc, logSvc = pcall(function()
+        return game:GetService("LogService")
+    end)
+    if okLogSvc and logSvc then
+        local okHist, hist = pcall(function()
+            return logSvc:GetLogHistory()
+        end)
+        if okHist and type(hist) == "table" then
+            local startIdx = math.max(1, #hist - 34)
+            for i = startIdx, #hist do
+                local item = hist[i]
+                if item and item.message then
+                    appendConsoleLog(item.message, item.messageType)
+                end
+            end
+        end
+        brainrot:Give(logSvc.MessageOut:Connect(function(msg, msgType)
+            appendConsoleLog(msg, msgType)
+        end))
+    end
+
+    UI.consolePanel = consolePanel
+    UI.consoleClose = consoleClose
+    UI.consoleSearch = consoleSearch
+    UI.consoleClearBtn = consoleClearBtn
+    UI.consoleCopyBtn = consoleCopyBtn
+    UI.consoleDevBtn = consoleDevBtn
+    UI.consoleScroll = consoleScroll
+    UI.consoleRowFrames = consoleRowFrames
+end
+
+do
     updateSymbolUI = function()
         UI.customBox.Text = Prefix
+        if UI.cmdBox then
+            UI.cmdBox.PlaceholderText = "Command (" .. Prefix .. "fly, cmds...)"
+        end
         for _, w in ipairs(UI.featureRowWidgets) do
             w.cmdLbl.Text = Prefix .. w.rawName
         end
@@ -10090,6 +10429,8 @@ do
 
     local drawerOpen = false
     local featuresOpen = false
+    local consoleOpen = false
+    local cmdOpen = false
     local slideTweenInfo = TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 
     local function setFeaturesOpen(open)
@@ -10098,12 +10439,64 @@ do
             then UDim2.new(0.5, 0, 0.5, 0)
             else UDim2.new(1, 240, 0.5, 0)
         TweenService:Create(UI.featuresPanel, slideTweenInfo, { Position = targetPos }):Play()
+        if featuresOpen and consoleOpen then
+            consoleOpen = false
+            TweenService:Create(UI.consolePanel, slideTweenInfo, { Position = UDim2.new(1, 240, 0.5, 0) }):Play()
+        end
+    end
+
+    local function setConsoleOpen(open)
+        consoleOpen = open
+        local targetPos = if consoleOpen
+            then UDim2.new(0.5, 0, 0.5, 0)
+            else UDim2.new(1, 240, 0.5, 0)
+        TweenService:Create(UI.consolePanel, slideTweenInfo, { Position = targetPos }):Play()
+        if consoleOpen then
+            if featuresOpen then setFeaturesOpen(false) end
+            if cmdOpen then
+                cmdOpen = false
+                TweenService:Create(UI.cmdDrawer, slideTweenInfo, { Position = UDim2.new(1, 14, 0.5, -48) }):Play()
+            end
+            if drawerOpen then
+                drawerOpen = false
+                UI.edgeToggle.Text = "<"
+                TweenService:Create(UI.drawer, slideTweenInfo, { Position = UDim2.new(1, 14, 0.5, 0) }):Play()
+                TweenService:Create(UI.edgeToggle, slideTweenInfo, { Position = UDim2.new(1, -2, 0.5, 0) }):Play()
+            end
+        end
+    end
+
+    local function setCmdOpen(open, shouldFocus)
+        cmdOpen = open
+        local targetPos = if cmdOpen
+            then UDim2.new(1, -276, 0.5, -48)
+            else UDim2.new(1, 14, 0.5, -48)
+        TweenService:Create(UI.cmdDrawer, slideTweenInfo, { Position = targetPos }):Play()
+        if cmdOpen then
+            if featuresOpen then setFeaturesOpen(false) end
+            if consoleOpen then setConsoleOpen(false) end
+            if drawerOpen then
+                drawerOpen = false
+                UI.edgeToggle.Text = "<"
+                TweenService:Create(UI.drawer, slideTweenInfo, { Position = UDim2.new(1, 14, 0.5, 0) }):Play()
+                TweenService:Create(UI.edgeToggle, slideTweenInfo, { Position = UDim2.new(1, -2, 0.5, 0) }):Play()
+            end
+            if shouldFocus ~= false then
+                task.defer(function()
+                    if cmdOpen and UI.cmdBox then
+                        pcall(function() UI.cmdBox:CaptureFocus() end)
+                    end
+                end)
+            end
+        end
     end
 
     local function toggleDrawer()
         drawerOpen = not drawerOpen
         if drawerOpen then
             if featuresOpen then setFeaturesOpen(false) end
+            if consoleOpen then setConsoleOpen(false) end
+            if cmdOpen then setCmdOpen(false) end
             UI.edgeToggle.Text = ">"
             TweenService:Create(UI.drawer, slideTweenInfo, { Position = UDim2.new(1, -114, 0.5, 0) }):Play()
             TweenService:Create(UI.edgeToggle, slideTweenInfo, { Position = UDim2.new(1, -118, 0.5, 0) }):Play()
@@ -10114,71 +10507,77 @@ do
         end
     end
 
+    sigma.prefillCommand = function(cmdName)
+        if not UI.cmdBox then return end
+        UI.cmdBox.Text = Prefix .. tostring(cmdName or "") .. " "
+        setCmdOpen(true, true)
+    end
+
+    local function submitConsoleBox()
+        if not UI.cmdBox then return end
+        local raw = UI.cmdBox.Text
+        UI.cmdBox.Text = ""
+        if sigma.runCommandText then
+            sigma.runCommandText(raw)
+        end
+    end
+
     UI.edgeToggle.MouseButton1Click:Connect(toggleDrawer)
+
+    UI.consoleToggle.MouseButton1Click:Connect(function()
+        setConsoleOpen(not consoleOpen)
+    end)
+
+    UI.cmdToggle.MouseButton1Click:Connect(function()
+        setCmdOpen(not cmdOpen)
+    end)
+
+    UI.bookToggle.MouseButton1Click:Connect(function()
+        if drawerOpen then toggleDrawer() end
+        if cmdOpen then setCmdOpen(false) end
+        setFeaturesOpen(not featuresOpen)
+    end)
+
+    UI.cmdRunBtn.MouseButton1Click:Connect(submitConsoleBox)
+
+    UI.cmdBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            submitConsoleBox()
+        end
+    end)
 
     UI.helpButton.MouseButton1Click:Connect(function()
         if drawerOpen then toggleDrawer() end
+        if cmdOpen then setCmdOpen(false) end
         setFeaturesOpen(not featuresOpen)
     end)
 
     UI.fpClose.MouseButton1Click:Connect(function()
         setFeaturesOpen(false)
     end)
+
+    UI.consoleClose.MouseButton1Click:Connect(function()
+        setConsoleOpen(false)
+    end)
 end
 
 do
-    local lastMsgKey = ""
-    local lastMsgTime = 0
-
-    local function handleChatMessage(rawText, sourceTag, msgId)
+    local function handleChatMessage(rawText)
         if not fanum or type(rawText) ~= "string" then return end
         local msg = rawText:match("^%s*(.-)%s*$")
         if not msg or msg == "" then return end
 
-        if msgId and msgId ~= "" then
-            if sigma.handledMsgIds[msgId] then return end
-            sigma.handledMsgIds[msgId] = true
-        end
-
-        local now = os.clock()
-        if sourceTag == "SendingMessage" then
-            sigma.recentTcsMsgs[msg] = now
-        elseif sourceTag == "Chatted" then
-            local sentAt = sigma.recentTcsMsgs[msg]
-            if sentAt and (now - sentAt) < 4 then
-                sigma.recentTcsMsgs[msg] = nil
-                return
-            end
-        end
-
-        local body
-        if msg:sub(1, #Prefix) == Prefix then
-            body = msg:sub(#Prefix + 1):match("^%s*(.-)%s*$")
-        else
-            local slashEmoteArgs = msg:match("^/[Ee][Mm][Oo][Tt][Ee]%s+(.+)$")
+        local body = msg
+        if #Prefix > 0 and body:sub(1, #Prefix) == Prefix then
+            body = body:sub(#Prefix + 1):match("^%s*(.-)%s*$")
+        elseif body:sub(1, 1) == "/" then
+            local slashEmoteArgs = body:match("^/[Ee][Mm][Oo][Tt][Ee]%s+(.+)$")
             if slashEmoteArgs then
                 body = "emote " .. slashEmoteArgs
-            elseif msg:sub(1, 1) == "/" then
-                local slashBody = msg:sub(2):match("^%s*(.-)%s*$")
-                local firstWord = slashBody and slashBody:match("^(%S+)")
-                local lcWord = firstWord and firstWord:lower()
-                if lcWord and not NATIVE_CHAT_RESERVED[lcWord] and ohio[lcWord] then
-                    body = slashBody
-                else
-                    return
-                end
             else
-                return
+                body = body:sub(2):match("^%s*(.-)%s*$")
             end
         end
-
-        if not msgId and sourceTag ~= "SendingMessage" then
-            if msg == lastMsgKey and (now - lastMsgTime) < 0.25 then
-                return
-            end
-        end
-        lastMsgKey = msg
-        lastMsgTime = now
 
         if not body or body == "" then return end
 
@@ -10197,27 +10596,12 @@ do
             if not ok then
                 warn("[AdminTools] Command error (" .. cmdName .. "): " .. tostring(err))
             end
+        else
+            mewing("AdminTools", "Unknown command: " .. cmdName)
         end
     end
 
-    brainrot:Give(LocalPlayer.Chatted:Connect(function(msg)
-        handleChatMessage(msg, "Chatted", nil)
-    end))
-
-    pcall(function()
-        brainrot:Give(TextChatService.MessageReceived:Connect(function(textChatMsg)
-            local src = textChatMsg.TextSource
-            if src and src.UserId == LocalPlayer.UserId then
-                handleChatMessage(textChatMsg.Text, "MessageReceived", textChatMsg.MessageId)
-            end
-        end))
-    end)
-
-    pcall(function()
-        brainrot:Give(TextChatService.SendingMessage:Connect(function(textChatMsg)
-            handleChatMessage(textChatMsg.Text, "SendingMessage", textChatMsg.MessageId)
-        end))
-    end)
+    sigma.runCommandText = handleChatMessage
 end
 
 local function hookDeathTracker(char)
@@ -10461,20 +10845,20 @@ enableVerifiedBadge(true)
         end)
     end)
 
-    register({ "antilag", "lowparticles" }, function()
-        local count = 0
-        for _, inst in ipairs(Workspace:GetDescendants()) do
-            if inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Fire") or inst:IsA("Smoke") or inst:IsA("Sparkles") then
-                inst.Enabled = false
-                count += 1
-            end
-        end
-        mewing("AntiLag", "Disabled " .. tostring(count) .. " particle FX")
+    register({ "copyjoin", "joinlink", "serverurl" }, function()
+        local scriptStr = string.format(
+            'game:GetService("TeleportService"):TeleportToPlaceInstance(%d, "%s")',
+            game.PlaceId,
+            tostring(game.JobId)
+        )
+        local ok = Executor.setClipboard(scriptStr)
+        mewing("CopyJoin", if ok then "Server join script copied!" else "JobId: " .. tostring(game.JobId))
     end)
 
-    register({ "disablesounds", "nosounds", "quietworld" }, function()
-        if ohio["muteall"] then ohio["muteall"]({}) end
-        mewing("DisableSounds", "World sounds muted cleanly")
+    register({ "discord", "dc", "invite", "serverlink" }, function()
+        local invite = "https://discord.gg/9pssJXNtVU"
+        local copied = Executor.setClipboard(invite)
+        mewing("Discord", if copied then "Copied invite: " .. invite else invite)
     end)
 
     register({ "quicktp", "mark", "setmark" }, function()
@@ -10497,4 +10881,4 @@ end)()
 
 rizz.__AdminToolsCleanup = bozoCleanup
 rizz.__PrefixLineCleanup = bozoCleanup
-mewing("AdminTools Loaded", "500 commands ready " .. SIGMA_GLYPH .. " Tap ? top-right or type " .. Prefix .. "cmds")
+mewing("AdminTools Loaded", "500 commands ready " .. SIGMA_GLYPH .. " Side icons: Console, >_ Command, Book Help")
